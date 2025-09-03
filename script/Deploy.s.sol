@@ -10,7 +10,14 @@ import {MultisigWallet} from "../src/MultisigWallet.sol";
  */
 contract Deploy is Script {
     function run() external {
-        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        // Use environment variable or default for testing
+        uint256 deployerPrivateKey;
+        try vm.envUint("PRIVATE_KEY") returns (uint256 key) {
+            deployerPrivateKey = key;
+        } catch {
+            // Default Anvil private key for testing
+            deployerPrivateKey = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
+        }
         
         vm.startBroadcast(deployerPrivateKey);
         
