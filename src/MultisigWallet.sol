@@ -160,7 +160,9 @@ contract MultisigWallet {
     /**
      * @notice Allow the contract to receive ETH
      */
-    receive() external payable {}
+    receive() external payable {
+        // Contract can receive ETH
+    }
 
     /**
      * @notice Submit a new transaction for confirmation
@@ -199,11 +201,11 @@ contract MultisigWallet {
         notExecuted(_txIndex)
         notConfirmed(_txIndex)
     {
-        Transaction storage transaction = transactions[_txIndex];
-        transaction.numConfirmations += 1;
-        isConfirmed[_txIndex][msg.sender] = true;
-
-        emit ConfirmTransaction(msg.sender, _txIndex);
+        // TODO: Implement transaction confirmation logic
+        // This function should:
+        // 1. Increment the confirmation count
+        // 2. Mark the transaction as confirmed by the sender
+        // 3. Emit the appropriate event
     }
 
     /**
@@ -243,14 +245,12 @@ contract MultisigWallet {
         txExists(_txIndex)
         notExecuted(_txIndex)
     {
-        Transaction storage transaction = transactions[_txIndex];
-
-        require(isConfirmed[_txIndex][msg.sender], "tx not confirmed");
-
-        transaction.numConfirmations -= 1;
-        isConfirmed[_txIndex][msg.sender] = false;
-
-        emit RevokeConfirmation(msg.sender, _txIndex);
+        // TODO: Implement confirmation revocation logic
+        // This function should:
+        // 1. Check that the sender has confirmed this transaction
+        // 2. Decrement the confirmation count
+        // 3. Mark the transaction as not confirmed by the sender
+        // 4. Emit the appropriate event
     }
 
     /*//////////////////////////////////////////////////////////////
