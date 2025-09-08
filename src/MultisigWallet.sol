@@ -83,7 +83,7 @@ contract MultisigWallet {
     Transaction[] public transactions;
     /// @notice Mapping from tx index => owner => bool (has confirmed)
     mapping(uint256 => mapping(address => bool)) public isConfirmed;
-
+    mapping(address => uint256) public lastActionTime;
     /*//////////////////////////////////////////////////////////////
                                MODIFIERS
     //////////////////////////////////////////////////////////////*/
@@ -95,6 +95,15 @@ contract MultisigWallet {
         require(isOwner[msg.sender], "not owner");
         _;
     }
+
+    modifier twoHoursPassed() {
+        require(
+            block.timestamp >= lastActionTime[msg.sender] + 2 hours,
+            "Please wait for 2 hours"
+        );
+        _;
+    }
+
 
     /**
      * @notice Ensures the transaction exists
@@ -200,12 +209,20 @@ contract MultisigWallet {
         txExists(_txIndex)
         notExecuted(_txIndex)
         notConfirmed(_txIndex)
+        twoHoursPassed
     {
         // TODO: Implement transaction confirmation logic
         // This function should:
-        // 1. Increment the confirmation count
+        // 1. Increment the confirmation count -
+        Transaction storage t = transactions[_txIndex];
+        t.numConfirmations++; 
+
         // 2. Mark the transaction as confirmed by the sender
+        isConfirmed[_txIndex][msg.sender] = true;
+        lastActionTime[msg.sender] = block.timestamp;
+
         // 3. Emit the appropriate event
+        emit ConfirmTransaction(msg.sender, _txIndex);
     }
 
     /**
@@ -244,13 +261,23 @@ contract MultisigWallet {
         onlyOwner
         txExists(_txIndex)
         notExecuted(_txIndex)
+        twoHoursPassed
     {
         // TODO: Implement confirmation revocation logic
         // This function should:
         // 1. Check that the sender has confirmed this transaction
+        Transaction storage t = transactions[_txIndex];
+        require(isConfirmed[_txIndex][msg.sender], "tx not confirmed");
+
         // 2. Decrement the confirmation count
+        t.numConfirmations--; // if i have an array and i want to use less gas, how can get into place in the array in solidity
+
         // 3. Mark the transaction as not confirmed by the sender
+        isConfirmed[_txIndex][msg.sender] = false;
+        lastActionTime[msg.sender] = block.timestamp;
+
         // 4. Emit the appropriate event
+        emit RevokeConfirmation(msg.sender, _txIndex);
     }
 
     /*//////////////////////////////////////////////////////////////
